@@ -3,7 +3,7 @@ import pyautogui
 import time
 import keyboard
 
-ehto = input("1: Puhu, 2: Liiku, 3: Autofarm, 4: Hiiren paikka, 5: Hakkaa farmi, 6: Istutus, 7: Keräys, 8: Juokse farmi läpi, 9: Tyhjää maa (ei toimi) ")
+ehto = input("1: Puhu, 2: Liiku, 3: Autofarm, 4: Hiiren paikka, 5: Hakkaa farmi, 6: Istutus, 7: Keräys, 8: Juokse farmzi läpi, 9: Tyhjää maa (ei toimi), 10: Laita hiiri näytön keskelle ")
 
 lopetaKoodi = False
 
@@ -40,46 +40,53 @@ def kirjoitus():
     pyautogui.press('enter')
 
 def autofarm():
-    autofarm_kysymys = input("3. Autofarmi, laavan farmaus tällä hetkellä vanhassa. Haluatko käyttää vanhaa vai uutta metodia? ")
-    if autofarm_kysymys == "uutta":
+    autofarm_kysymys = input("3. Autofarmi. Haluatko käyttää vanhaa (1) vai uutta (2) metodia? ")
+    if autofarm_kysymys == "2":
         autofarm_uusi()
 
+    print("3. Autofarmaus (vanha tapa), 5 iskun blokkien farmaus")
     pyautogui.hotkey("alt", "tab")
 
     kierrosmittari = 0
-    for i in range(50):
+    for i in range(2):
 
-        pyautogui.click(1036, 1027) # ottaa blokit käteen
+        for i in range(50):
 
-        pyautogui.moveTo(820,434) # farmauksen aloituspaikka (vasen yläkulma)
-        pyautogui.mouseDown()
+            pyautogui.doubleClick(1036, 1027) # ottaa blokit käteen
 
-        for i in range(5):
-            pyautogui.move(270, 0, duration = 1)
-            pyautogui.move(-270, 60)
+            pyautogui.moveTo(820,434) # farmauksen aloituspaikka (vasen yläkulma)
+            pyautogui.mouseDown()
+
+            for i in range(5):
+                pyautogui.move(270, 0, duration = 1)
+                pyautogui.move(-270, 60)
         
-        pyautogui.doubleClick(873, 1029) # ottaa nyrkin käteen
-      
-        pyautogui.moveTo(820,434) # farmauksen aloituspaikka (vasen yläkulma)
-        pyautogui.mouseDown()
+            pyautogui.moveTo(820,434) # farmauksen aloituspaikka (vasen yläkulma)
+            pyautogui.mouseDown()
 
-        for i in range(3):
+            pyautogui.keyDown("z") # ottaa nyrkin käteen
+            pyautogui.keyUp("z")
+
+            for i in range(2):
+                pyautogui.move(300, 0, duration = 7)
+                pyautogui.move(-300, 60)
+
+            for i in range(2):
+                pyautogui.move(110, 0, duration = 3)
+                pyautogui.move(70, 0)
+                pyautogui.move(110, 0, duration = 3)
+                pyautogui.move(-300, 65)
+
             pyautogui.move(300, 0, duration = 7)
-            pyautogui.move(-300, 60)
 
-        pyautogui.move(110, 0, duration = 3)
-        pyautogui.move(70, 0)
-        pyautogui.move(110, 0, duration = 3)
-        pyautogui.move(-300, 65)
-        pyautogui.move(300, 0, duration = 7)
+            #pyautogui.keyDown("w") #pomppaa niin saa lisää blokkekja otettua
+            #pyautogui.keyUp("w")
 
-        pyautogui.keyDown("w")
-        pyautogui.keyUp("w")
+            kierrosmittari += 1
+            print(f"{kierrosmittari}. kierros")
 
-        pyautogui.click(1036, 1027) # ottaa blokit käteen
-
-        kierrosmittari += 1
-        print(f"{kierrosmittari}. kierros")
+        pyautogui.keyDown("e")
+        pyautogui.keyUp("e")
 
 def autofarm_uusi():
     kierrosmaara = input("Monellako lyönnillä farmaamasi blokki menee rikki? 3 tai 5 yleensä. ")
@@ -251,35 +258,113 @@ def farmin_lapijuoksu():
         pyautogui.keyUp("a")
 
 def tyhjaamaa():
+
+    '''
+    nykyiset ongelmat
+    - kuvan tarkistus joka välissä kestää kauan ja hidastaa prosessia
+    - vasempaa suuntaa ei ole
+    - luolaan saattaa tippua
+    - miten mennään yksi blokki alaspäin joka rivin lopussa
+    '''
+
     pyautogui.hotkey("alt", "tab")
-    time.sleep(1)
 
+    etsittava_vari = (255, 250, 174)
 
-    pyautogui.keyDown("space")
+    for i in range(40):
 
-    for i in range(20):
-        for i in range(29):
+        kuva = pyautogui.screenshot()
+        loytyi = False
+        
+        for x in range(kuva.width):
+            for y in range(kuva.height):
+                if kuva.getpixel((x, y)) == etsittava_vari:
+                    pyautogui.moveTo(x, y)
+                    loytyi = True
+                    break
+
+                if loytyi:
+                    break
+
+        pyautogui.moveRel(0, 176) # hiiri menee yhden blokin oikealle
+
+        varivaihtoehdot = [
+            (74, 25, 9),
+            (230, 120, 12),
+            (252, 198, 22),
+            (245, 164, 18),
+            (155, 33, 0),
+            (74, 26, 9),
+            (119, 29, 3),
+            (224, 104, 10),
+            (197, 64, 15),
+            (255, 219, 72),
+            (82, 27, 7),
+            (137, 30, 1),
+            (149, 32, 1),
+            (255, 245, 64),
+            (120, 32, 0)
+        ]
+
+        for i in range(2):
+            pyautogui.moveRel(150, 0)
+            for vari in varivaihtoehdot:
+                if pyautogui.pixelMatchesColor(*pyautogui.position(), vari, tolerance=20):
+                    print("Laavaa löytyi")
+                    for i in range(6):
+                        pyautogui.mouseDown()
+                        pyautogui.mouseUp()
+                    pyautogui.keyDown("c")
+                    pyautogui.keyUp("c")
+                    pyautogui.mouseDown()
+                    pyautogui.mouseUp()
+                    break
+                else:
+                    print("laavaa ei löydy")
+            pyautogui.keyDown("z")
+            pyautogui.keyUp("z")
+
+        for i in range(18):
+            pyautogui.keyDown("space")
+            pyautogui.keyUp("space")
+
+        for i in range(4):
             pyautogui.keyDown("d")
-            time.sleep(0.4)
             pyautogui.keyUp("d")
-            time.sleep(3)
 
-        pyautogui.moveTo(1861, 662)
-        pyautogui.mouseDown()
-        time.sleep(1)
-        pyautogui.mouseUp()
+def hiirikeskelle():
+    print("10. Laita hiiri täsmälleen näytön keskelle")
 
-        for i in range(29):
-            pyautogui.keyDown("a")
-            time.sleep(0.4)
-            pyautogui.keyUp("a")
-            time.sleep(3)
+    pyautogui.hotkey("alt", "tab")
 
-        pyautogui.moveTo(85, 725)
-        pyautogui.mouseDown()
-        time.sleep(1)
-        pyautogui.mouseUp()
+    kuva = pyautogui.screenshot()
+    etsittava_vari = (255, 250, 174)
 
+    loytyi = False
+
+    for x in range(kuva.width):
+        for y in range(kuva.height):
+            if kuva.getpixel((x, y)) == etsittava_vari:
+                print("Väri löytyi kohdasta:", x, y)
+                pyautogui.moveTo(x, y)
+                loytyi = True
+                break
+
+            if loytyi:
+                break
+            
+                
+"""
+    screen_width, screen_height = pyautogui.size()
+
+    pyautogui.moveTo(screen_width / 2, screen_height / 2)
+
+    time.sleep(3)
+
+    for i in range(5):
+        time.sleep(3)
+        print(pyautogui.pixel(*pyautogui.position()))
+"""
 
 if ehto == "1":
     kirjoitus()
@@ -299,6 +384,9 @@ elif ehto == "8":
     farmin_lapijuoksu()
 elif ehto == "9":
     tyhjaamaa()
+elif ehto == "10":
+    hiirikeskelle()
+
 
 # tee p poistu nappi mikä keskeyttää skriptin suorittamisen heti
 # tee u uudelleensyntymisnappi mikä keskeyttää skriptin suorittamisen ja laittaa minut synytmään uudelleen
