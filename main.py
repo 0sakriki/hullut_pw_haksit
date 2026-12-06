@@ -261,82 +261,135 @@ def tyhjaamaa():
 
     '''
     nykyiset ongelmat
-    - kuvan tarkistus joka välissä kestää kauan ja hidastaa prosessia
-    - vasempaa suuntaa ei ole
-    - luolaan saattaa tippua
-    - miten mennään yksi blokki alaspäin joka rivin lopussa
+    - kuvan tarkistus joka välissä kestää kauan ja hidastaa prosessia tsek
+    - vasempaa suuntaa ei ole tsekk
+    - luolaan saattaa tippua tsek melkein
+    - miten mennään yksi blokki alaspäin joka rivin lopussa tsek melkein
+    - lisää laavan tarkistus joka rivin lopussa
     '''
 
     pyautogui.hotkey("alt", "tab")
 
-    etsittava_vari = (255, 250, 174)
+    varivaihtoehdot = [
+                    (74, 25, 9),
+                    (230, 120, 12),
+                    (252, 198, 22),
+                    (245, 164, 18),
+                    (155, 33, 0),
+                    (74, 26, 9),
+                    (119, 29, 3),
+                    (224, 104, 10),
+                    (197, 64, 15),
+                    (255, 219, 72),
+                    (82, 27, 7),
+                    (137, 30, 1),
+                    (149, 32, 1),
+                    (255, 245, 64),
+                    (120, 32, 0),
 
-    for i in range(40):
+                    (58, 40, 18),
+                    (42, 28, 13),
+                    (23, 14, 7),
+                    (28, 18, 9)
+                ]
+
+    screen_width, screen_height = pyautogui.size()
+    
+    etsittava_vari = (225, 34, 150)#pinkit pupun korvat  (255, 250, 174)kultainen partakoriste
+
+    for i in range(20):
+
+        if i%2 == 0:
+            liikkumissuunta = "d"
+            laavantarkistussuunta = 224, 0
+        else:
+            liikkumissuunta = "a"
+            laavantarkistussuunta = -224, 0
+
+        for i in range(40):
+
+            kuva = pyautogui.screenshot()
+            loytyi = False
+
+            if i < 6 or i >34:
+                for x in range(kuva.width):
+                    for y in range(kuva.height):
+                        if kuva.getpixel((x, y)) == etsittava_vari:
+                            pyautogui.moveTo(x, y+150)
+                            loytyi = True
+                            break
+
+                        if loytyi:
+                            break
+            else:
+                pyautogui.moveTo(screen_width / 2, screen_height / 2)
+
+
+            pyautogui.moveRel(0, 224) # hiiri menee yhden blokin alaspäin
+
+            for i in range(2):
+                pyautogui.moveRel(laavantarkistussuunta)
+                for vari in varivaihtoehdot:
+                    if pyautogui.pixelMatchesColor(*pyautogui.position(), vari, tolerance=20):
+                        print("Laavaa löytyi")
+                        for i in range(6):
+                            pyautogui.mouseDown()
+                            pyautogui.mouseUp()
+                        pyautogui.keyDown("c")
+                        pyautogui.keyUp("c")
+                        pyautogui.mouseDown()
+                        pyautogui.mouseUp()
+                        break
+                pyautogui.keyDown("z")
+                pyautogui.keyUp("z")
+
+            for i in range(20):
+                pyautogui.keyDown("space")
+                pyautogui.keyUp("space")
+
+            for i in range(5):
+                pyautogui.keyDown(liikkumissuunta)
+                pyautogui.keyUp(liikkumissuunta)
 
         kuva = pyautogui.screenshot()
         loytyi = False
-        
+                    
         for x in range(kuva.width):
             for y in range(kuva.height):
                 if kuva.getpixel((x, y)) == etsittava_vari:
-                    pyautogui.moveTo(x, y)
+                    pyautogui.moveTo(x, y+350)
                     loytyi = True
                     break
+        
+            if loytyi:
+                break
+        
+        for i in range(5):
+            pyautogui.mouseDown()
+            pyautogui.mouseUp()
 
-                if loytyi:
-                    break
+        pyautogui.moveRel(0, -224)
 
-        pyautogui.moveRel(0, 176) # hiiri menee yhden blokin oikealle
-
-        varivaihtoehdot = [
-            (74, 25, 9),
-            (230, 120, 12),
-            (252, 198, 22),
-            (245, 164, 18),
-            (155, 33, 0),
-            (74, 26, 9),
-            (119, 29, 3),
-            (224, 104, 10),
-            (197, 64, 15),
-            (255, 219, 72),
-            (82, 27, 7),
-            (137, 30, 1),
-            (149, 32, 1),
-            (255, 245, 64),
-            (120, 32, 0)
-        ]
-
-        for i in range(2):
-            pyautogui.moveRel(150, 0)
-            for vari in varivaihtoehdot:
-                if pyautogui.pixelMatchesColor(*pyautogui.position(), vari, tolerance=20):
-                    print("Laavaa löytyi")
-                    for i in range(6):
-                        pyautogui.mouseDown()
-                        pyautogui.mouseUp()
-                    pyautogui.keyDown("c")
-                    pyautogui.keyUp("c")
-                    pyautogui.mouseDown()
-                    pyautogui.mouseUp()
-                    break
-                else:
-                    print("laavaa ei löydy")
-            pyautogui.keyDown("z")
-            pyautogui.keyUp("z")
-
-        for i in range(18):
-            pyautogui.keyDown("space")
-            pyautogui.keyUp("space")
-
-        for i in range(4):
-            pyautogui.keyDown("d")
-            pyautogui.keyUp("d")
+        for i in range(5):
+            pyautogui.mouseDown()
+            pyautogui.mouseUp()
 
 def hiirikeskelle():
     print("10. Laita hiiri täsmälleen näytön keskelle")
 
     pyautogui.hotkey("alt", "tab")
+            
+    screen_width, screen_height = pyautogui.size()
 
+    pyautogui.moveTo(screen_width / 2, screen_height / 2)
+
+    time.sleep(3)
+
+    for i in range(5):
+        time.sleep(3)
+        print(pyautogui.pixel(*pyautogui.position()))
+
+    '''
     kuva = pyautogui.screenshot()
     etsittava_vari = (255, 250, 174)
 
@@ -352,19 +405,7 @@ def hiirikeskelle():
 
             if loytyi:
                 break
-            
-                
-"""
-    screen_width, screen_height = pyautogui.size()
-
-    pyautogui.moveTo(screen_width / 2, screen_height / 2)
-
-    time.sleep(3)
-
-    for i in range(5):
-        time.sleep(3)
-        print(pyautogui.pixel(*pyautogui.position()))
-"""
+'''
 
 if ehto == "1":
     kirjoitus()
